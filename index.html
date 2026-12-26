@@ -4,58 +4,61 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#79a6ff">
-<title>BlockCraft — عالم البلوكات</title>
-<meta name="description" content="لعبة بلوكات ثلاثية الأبعاد في المتصفح: Survival وCreative، كسر وبناء، وحوش ليل، تحكم لمس للتابلت.">
+<title>BlockCraft — عالم البلوكات اللانهائي</title>
+<meta name="description" content="لعبة بلوكات ثلاثية الأبعاد في المتصفح بعالم لا نهائي: Survival وCreative، كسر وبناء واستكشاف، تحكم لمس للتابلت.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%235fae3f'/><rect y='38' width='100' height='62' fill='%238a5f3c'/></svg>">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <canvas id="game"></canvas>
+<div id="vignette"></div>
+<div id="waterTint" class="hidden"></div>
+<div id="hurtFlash"></div>
 
-<!-- HUD -->
 <div id="hud" class="hidden">
-  <div id="crosshair">+</div>
+  <div id="crosshair"><span></span></div>
   <div id="topbar">
-    <div id="clock">☀️ نهار</div>
-    <div id="pos"></div>
-    <div id="modeBadge"></div>
+    <div class="pill" id="clock">☀️ نهار</div>
+    <div class="pill ltr" id="pos"></div>
+    <div class="pill" id="modeBadge"></div>
   </div>
-  <canvas id="minimap" width="128" height="128"></canvas>
+  <canvas id="minimap" width="112" height="112"></canvas>
+  <div id="compass" class="pill"></div>
   <div id="breakbar" class="hidden"><div id="breakfill"></div></div>
   <div id="toast"></div>
   <div id="vitals">
-    <div id="hearts"></div>
-    <div id="hunger"></div>
+    <div id="hearts" title="الصحة"></div>
+    <div id="hunger" title="الجوع"></div>
   </div>
-  <div id="hotbar"></div>
   <div id="selectedName"></div>
+  <div id="hotbar"></div>
 
-  <!-- Touch controls -->
-  <div id="touchUI">
+  <div id="touchUI" dir="ltr">
     <div id="joyBase"><div id="joyKnob"></div></div>
     <div id="touchBtns">
-      <button id="btnJump" class="tbtn big">⬆<span>قفز</span></button>
-      <button id="btnBreak" class="tbtn">⛏<span>كسر</span></button>
-      <button id="btnPlace" class="tbtn">🧱<span>وضع</span></button>
-      <button id="btnDown" class="tbtn hidden">⬇<span>نزول</span></button>
+      <button id="btnBreak" class="tbtn" aria-label="كسر">⛏️<span>كسر</span></button>
+      <button id="btnPlace" class="tbtn" aria-label="وضع">🧱<span>وضع</span></button>
+      <button id="btnDown" class="tbtn hidden" aria-label="نزول">⬇️<span>نزول</span></button>
+      <button id="btnJump" class="tbtn big" aria-label="قفز">⬆️<span>قفز</span></button>
     </div>
     <div id="touchTop">
-      <button id="btnInv" class="tbtn small">🎒</button>
-      <button id="btnPause" class="tbtn small">⏸</button>
+      <button id="btnInv" class="tbtn small" aria-label="المخزون">🎒</button>
+      <button id="btnFly" class="tbtn small hidden" aria-label="طيران">🕊️</button>
+      <button id="btnPause" class="tbtn small" aria-label="إيقاف">⏸️</button>
     </div>
   </div>
 </div>
 
-<!-- Start menu -->
 <div id="menu">
-  <div class="panel">
-    <h1>🧱 BlockCraft</h1>
-    <p class="sub">عالم بلوكات ثلاثي الأبعاد — ابنِ، اكسر، واستكشف!</p>
+  <div class="panel menuPanel">
+    <div class="logoCube" aria-hidden="true"><i></i></div>
+    <h1>BlockCraft</h1>
+    <p class="sub">عالم بلوكات <b>لا نهائي</b> — امشِ بأي اتجاه، والعالم يتولّد حولك 🌍</p>
     <div class="modeRow">
       <button id="playSurvival" class="modeBtn survival">
         <span class="modeIcon">❤️</span>
         <span class="modeTitle">Survival — البقاء</span>
-        <span class="modeDesc">اجمع البلوكات، انتبه لصحتك وجوعك، واحذر وحوش الليل</span>
+        <span class="modeDesc">اجمع البلوكات، اصنع، كُل، وابنِ مأوى قبل وحوش الليل</span>
       </button>
       <button id="playCreative" class="modeBtn creative">
         <span class="modeIcon">🕊️</span>
@@ -64,51 +67,42 @@
       </button>
     </div>
     <div class="menuRow">
-      <button id="continueBtn" class="btn hidden">▶ متابعة العالم المحفوظ</button>
+      <button id="continueBtn" class="btn primary hidden">▶ متابعة العالم المحفوظ</button>
       <button id="newWorldBtn" class="btn danger">🌍 عالم جديد</button>
+      <button id="settingsBtn" class="btn">⚙️ الإعدادات</button>
     </div>
-    <div class="settings">
-      <label>حساسية النظر <input type="range" id="sensRange" min="40" max="220" value="100"></label>
-      <label>مسافة الرؤية
-        <select id="viewSel">
-          <option value="45">قريبة (أسرع)</option>
-          <option value="70" selected>متوسطة</option>
-          <option value="110">بعيدة</option>
-        </select>
-      </label>
-      <label><input type="checkbox" id="soundChk" checked> أصوات</label>
-    </div>
+    <p id="seedLine" class="seedLine"></p>
     <details class="help">
       <summary>🎮 كيف ألعب؟</summary>
-      <p><b>كمبيوتر:</b> WASD للحركة، الفأرة للنظر (انقر على الشاشة)، مسافة للقفز، نقر أيسر مطوّل للكسر، نقر أيمن للوضع، 1-9 أو عجلة الفأرة لاختيار البلوك، E للمخزون، F للطيران (Creative)، Shift للنزول/الركض.</p>
-      <p><b>تابلت/جوال:</b> عصا التحكم يساراً للحركة، اسحب يمين الشاشة للنظر، أزرار القفز والكسر والوضع، واضغط على الهوتبـار لاختيار البلوك.</p>
-      <p><b>Survival:</b> اكسر البلوكات لتجميعها ثم ضعها. السقوط من عالٍ يؤذيك، والجوع ينقص مع الوقت — كُل التفاح من أوراق الشجر (اضغط 🎒 ثم «كُل تفاحة»). بالليل تظهر وحوش خضراء، اضربها بزر الكسر.</p>
+      <p><b>كمبيوتر:</b> WASD للحركة، الفأرة للنظر (انقر على الشاشة)، مسافة للقفز، نقر أيسر مطوّل للكسر، نقر أيمن للوضع، 1-9 أو عجلة الفأرة لاختيار البلوك، E للمخزون، F للطيران (Creative)، Shift للركض/النزول، Esc للإيقاف.</p>
+      <p><b>تابلت/جوال:</b> عصا التحكم يساراً للحركة، اسحب على الشاشة للنظر، أزرار الكسر والوضع والقفز يميناً، واضغط على الهوتبـار لاختيار البلوك.</p>
+      <p><b>Survival:</b> اكسر البلوكات لتجميعها ثم ضعها. السقوط من عالٍ يؤذيك، والجوع ينقص مع الوقت — كُل التفاح من أوراق الشجر. بالليل تظهر وحوش، اضربها بزر الكسر، أو نَمْ من قائمة الإيقاف.</p>
     </details>
   </div>
 </div>
 
-<!-- Inventory / block picker -->
 <div id="inventory" class="hidden">
-  <div class="panel">
+  <div class="panel widePanel">
     <h2 id="invTitle">🎒 المخزون</h2>
+    <p class="sub small">اضغط بلوكاً لوضعه في خانة الهوتبـار المحددة</p>
     <div id="invGrid"></div>
     <h3 class="craftTitle">🔨 تصنيع سريع</h3>
     <div id="craftRow"></div>
     <div class="menuRow">
       <button id="eatBtn" class="btn">🍎 كُل تفاحة (<span id="appleCount">0</span>)</button>
-      <button id="closeInv" class="btn">إغلاق</button>
+      <button id="closeInv" class="btn primary">إغلاق</button>
     </div>
   </div>
 </div>
 
-<!-- Pause -->
 <div id="pause" class="hidden">
   <div class="panel">
-    <h2>⏸ إيقاف مؤقت</h2>
+    <h2>⏸️ إيقاف مؤقت</h2>
     <p id="pauseInfo" class="sub"></p>
     <div class="menuRow col">
       <button id="resumeBtn" class="btn primary">▶ متابعة اللعب</button>
       <button id="switchModeBtn" class="btn">🔄 تبديل الوضع (Survival ⇄ Creative)</button>
+      <button id="pauseSettingsBtn" class="btn">⚙️ الإعدادات</button>
       <button id="saveBtn" class="btn">💾 حفظ العالم الآن</button>
       <button id="sleepBtn" class="btn">🌙 نام لين الصبح (ليلاً فقط)</button>
       <button id="respawnBtn" class="btn">🏠 العودة لنقطة البداية</button>
@@ -117,7 +111,45 @@
   </div>
 </div>
 
-<div id="loading">⏳ جارٍ توليد العالم…</div>
+<div id="settings" class="hidden">
+  <div class="panel">
+    <h2>⚙️ الإعدادات</h2>
+    <div class="settingRows">
+      <label><span>مسافة الرؤية (Chunks)</span>
+        <select id="viewSel">
+          <option value="2">2 — سريعة جداً</option>
+          <option value="3">3 — خفيفة</option>
+          <option value="4" selected>4 — متوازنة</option>
+          <option value="5">5 — بعيدة</option>
+          <option value="6">6 — قصوى (جهاز قوي)</option>
+        </select>
+      </label>
+      <label><span>جودة العرض</span>
+        <select id="qualitySel">
+          <option value="low">منخفضة (أداء)</option>
+          <option value="med" selected>متوسطة</option>
+          <option value="high">عالية (ظلال أوضح)</option>
+        </select>
+      </label>
+      <label><span>الظلال</span><input type="checkbox" id="shadowChk" checked></label>
+      <label><span>حساسية النظر</span><input type="range" id="sensRange" min="40" max="220" value="100"></label>
+      <label><span>مستوى الصوت</span><input type="range" id="volRange" min="0" max="100" value="80"></label>
+      <label><span>الأصوات</span><input type="checkbox" id="soundChk" checked></label>
+      <label><span>الخريطة المصغرة</span><input type="checkbox" id="mapChk" checked></label>
+    </div>
+    <div class="menuRow"><button id="closeSettings" class="btn primary">تم</button></div>
+  </div>
+</div>
+
+<div id="death" class="hidden">
+  <div class="panel deathPanel">
+    <h2>💀 متّ!</h2>
+    <p class="sub" id="deathInfo">حاول مرة ثانية يا بطل</p>
+    <div class="menuRow"><button id="reviveBtn" class="btn primary">🏠 إحياء عند نقطة البداية</button></div>
+  </div>
+</div>
+
+<div id="loading"><div class="loadBox"><div class="loadCube"></div><div id="loadText">⏳ جارٍ توليد العالم…</div><div id="loadBar"><div id="loadFill"></div></div></div></div>
 
 <script type="module" src="app.js"></script>
 </body>
